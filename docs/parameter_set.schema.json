@@ -1,0 +1,105 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://github.com/CentroEstudiosTransporteUCA/VisCo/docs/parameter_set.schema.json",
+	"title": "VisCo parameter set",
+	"description": "VisCo's output contract, schema version 1. Every Wiedemann 99 parameter says how it was obtained (tier) and how far to trust it (status). Fallback rule: a D parameter whose data-support check fails drops to tier F with status default-kept. A C parameter may only be estimated if its recovery test (C005) passed; recovery_test carries that outcome, the check itself is not enforced by this schema.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema_version", "parameters"],
+	"properties": {
+		"schema_version": {
+			"const": "1",
+			"description": "Version of this contract. Bumped on any breaking change."
+		},
+		"parameters": {
+			"type": "array",
+			"items": { "$ref": "#/$defs/parameter" }
+		}
+	},
+	"$defs": {
+		"parameter": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"name", "value", "unit", "tier", "status", "ci", "support", "provenance",
+				"recovery_test"
+			],
+			"properties": {
+				"name": { "type": "string", "minLength": 1 },
+				"value": { "type": "number" },
+				"unit": { "type": "string" },
+				"tier": {
+					"enum": ["D", "C", "F"],
+					"description": "How the value was obtained. D: direct estimate from data distributions. C: calibrated through an optimiser. F: Vissim default kept because the data cannot support an estimate."
+				},
+				"status": {
+					"enum": ["estimated", "weak", "default-kept"],
+					"description": "How far to trust the value. estimated: the data supported it. weak: an estimate exists but the data barely supports it, never present it as calibrated. default-kept: no estimate, the Vissim default stands."
+				},
+				"ci": {
+					"oneOf": [{ "type": "null" }, { "$ref": "#/$defs/confidence_interval" }],
+					"description": "Confidence interval; null only for default-kept parameters."
+				},
+				"support": { "$ref": "#/$defs/support" },
+				"provenance": { "$ref": "#/$defs/provenance" },
+				"recovery_test": {
+					"oneOf": [{ "type": "null" }, { "$ref": "#/$defs/recovery_test" }],
+					"description": "C005 recovery-test outcome for a calibrated parameter; null when not applicable."
+				}
+			},
+			"allOf": [
+				{
+					"if": { "properties": { "tier": { "const": "F" } }, "required": ["tier"] },
+					"then": { "properties": { "status": { "const": "default-kept" } } },
+					"else": { "properties": { "status": { "enum": ["estimated", "weak"] } } }
+				},
+				{
+					"if": {
+						"properties": { "status": { "enum": ["estimated", "weak"] } },
+						"required": ["status"]
+					},
+					"then": { "properties": { "ci": { "type": "object" } } }
+				}
+			]
+		},
+		"confidence_interval": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["lower", "upper", "level", "method"],
+			"properties": {
+				"lower": { "type": "number" },
+				"upper": { "type": "number" },
+				"level": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+				"method": { "type": "string", "minLength": 1 }
+			}
+		},
+		"support": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["episode_type", "counts"],
+			"properties": {
+				"episode_type": { "type": ["string", "null"] },
+				"counts": {
+					"type": "object",
+					"additionalProperties": { "type": "integer", "minimum": 0 }
+				}
+			}
+		},
+		"provenance": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["visco_version", "input_sha256", "config"],
+			"properties": {
+				"visco_version": { "type": "string", "minLength": 1 },
+				"input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+				"config": { "type": "object" }
+			}
+		},
+		"recovery_test": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["passed"],
+			"properties": { "passed": { "type": "boolean" } }
+		}
+	}
+}
