@@ -11,3 +11,7 @@ dist/
 htmlcov/
 .env
 /out/
+
+# A .trj travels only as a test resource
+*.trj
+!tests/fixtures/*.trj

@@ -1,6 +1,6 @@
 """Cut the first N timesteps of a real TraTrac ``.trj`` into a small local fixture.
 
-Usage: ``python scripts/slice_real_trj.py SOURCE.trj OUT.trj [TIMESTEPS]`` (default 300).
+Usage: ``python tests/fixtures/slice_real_trj.py SOURCE.trj OUT.trj [TIMESTEPS]`` (default 300).
 
 The real clips are not committed (see ``tests/fixtures/README.md``); run this against a local copy
 to get a small file for manual and opt-in tests. Only SSAM v1.04/v3.0 records are walked, the
