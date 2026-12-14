@@ -7,15 +7,12 @@
 This is the ground truth for the C005 recovery test. The follower is a simplified W99 (regime
 structure and parameter meanings kept, not every PTV refinement).
 
-## Real TraTrac data (not committed)
+## Real TraTrac data
 
-No real clip is checked in: the available `cruce_ema.trj` (17 MB) has no confirmed licence or
-publication clearance.
-Raw drone footage is never committed.
+`cruce_ema_small.trj` (140 KB) is the first 300 timesteps of `cruce_ema.trj`, a TraTrac output the
+team produced itself, so it is free to use here. It is the only `.trj` in the repository and lives
+only in this folder as a test resource. Raw drone footage is never committed.
 
-To get a small real fixture locally:
+To regenerate it from the full file:
 
-    python tests/fixtures/slice_real_trj.py ~/Downloads/cruce_ema.trj /tmp/cruce_ema_small.trj 300
-
-Origin: TraTrac output for the "cruce_ema" intersection clip, provided by the project owner.
-Licence status: **unconfirmed**; get clearance from the data owner before committing any slice.
+    python tests/fixtures/slice_real_trj.py ~/Downloads/cruce_ema.trj tests/fixtures/cruce_ema_small.trj 300
