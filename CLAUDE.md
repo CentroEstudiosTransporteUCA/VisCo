@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What VisCo Is
 
-VisCo derives a PTV Vissim (Wiedemann 99) configuration from real vehicle trajectories extracted by TraTrac. It is independent of TraTrac: it reads TraTrac's output and never repairs it, it reports input quality. Repository status: scaffolding only, no domain logic yet.
+VisCo derives a PTV Vissim (Wiedemann 99) configuration from real vehicle trajectories extracted by TraTrac. It is independent of TraTrac: it reads TraTrac's output and never repairs it, it reports input quality. Its only input is TraTrac's SSAM `.trj` (metric, with speed, acceleration and Link/Lane IDs); TraTrac's Parquet records are image-space pixels with no kinematics and are not read. Repository status: scaffolding only, no domain logic yet.
 
 ## Layout
 
